@@ -29,11 +29,19 @@ def choose_tool(question):
         - "What is 10 plus 20?" → "add"
         - "Multiply 5 by 4" → "multiply"
         - "Find the product of 5 and 4" → "multiply"
+        If the user provides an incomplete calculation:
+                
+                - Do not guess missing numbers.
+                - If either number is missing, return:
+                {{"tool": "clarification", "message": "Please provide the missing number."}}
+                
+                - Only select calculator when both numbers are available.
     
         Never return mathematical symbols such as +, -, *, or /.
     
         Return:
         tool, a, b, operation
+       
 
     2. summarizer:
        Use when the user wants to summarize text.
@@ -48,19 +56,31 @@ def choose_tool(question):
 
     response = ask_llm(prompt)
 
-    action = json.loads(response)
+    try:
+        action = json.loads(response)
+    
+    except json.JSONDecodeError:
+        print("Error: LLM returned invalid JSON.")
+        return None
     print("DEBUG RESPONSE:", action)
 
     return action
 
 
 def execute_tool(action, question):
-    print("SELECTED TOOL:", action["tool"])
-
-    print("SELECTED TOOL:", action["tool"])
 
     if action["tool"] == "calculator":
-       
+
+        required_fields = ["a", "b", "operation"]
+
+        for field in required_fields:
+            if field not in action:
+                return f"Error: Missing required field: {field}"
+            if not isinstance(action["a"], (int, float)):
+                return "Error: First number must be numeric."
+            
+            if not isinstance(action["b"], (int, float)):
+                return "Error: Second number must be numeric."
 
         result = calculator(
             action["a"],

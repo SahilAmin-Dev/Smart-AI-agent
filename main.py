@@ -5,6 +5,11 @@ question = input("Ask me something: ")
 
 action = choose_tool(question)
 
-result = execute_tool(action, question)
+if action is not None:
 
-print("Result:", result)
+    result = execute_tool(action, question)
+
+    print("Result:", result)
+
+else:
+    print("Agent could not understand the LLM response.")
